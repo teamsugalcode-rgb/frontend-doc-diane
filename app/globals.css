@@ -1,0 +1,152 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: 'Inter', system-ui, sans-serif;
+}
+
+body {
+  @apply bg-cream text-ink antialiased;
+}
+
+* {
+  scrollbar-width: thin;
+}
+
+html {
+  overflow-x: hidden;
+}
+
+/* In the components layer so utilities on the same element (w-auto, min-w-*, flex-1…) override these. */
+@layer components {
+.card {
+  @apply bg-white rounded-xl border border-line;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg text-sm font-semibold px-4 py-2.5 min-h-[44px] transition-colors disabled:opacity-50 disabled:pointer-events-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400;
+}
+
+.btn-primary {
+  @apply btn bg-ink text-white hover:bg-ink/90;
+}
+
+.btn-accent {
+  @apply btn bg-brand-500 text-white hover:bg-brand-600;
+}
+
+.btn-outline {
+  @apply btn border border-line bg-white text-ink hover:bg-brand-50;
+}
+
+.btn-danger {
+  @apply btn bg-danger-600 text-white hover:bg-danger-600/90;
+}
+
+.btn-sm {
+  @apply min-h-[36px] px-3 py-1.5 text-xs;
+}
+
+.chip {
+  @apply inline-flex items-center justify-center rounded-full border px-4 min-h-[40px] text-sm font-semibold transition-colors;
+}
+
+.chip-on {
+  @apply chip border-brand-500 bg-brand-500 text-white;
+}
+
+.chip-off {
+  @apply chip border-line bg-white text-ink hover:bg-brand-50;
+}
+
+.input {
+  @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent;
+}
+
+/* iPhones and iPads zoom the page in when a field's text is under 16px. */
+@media (pointer: coarse) {
+  .input {
+    font-size: 16px;
+  }
+}
+
+.label {
+  @apply text-xs font-semibold text-muted mb-1 block;
+}
+
+.table-shell {
+  @apply w-full min-w-[640px] text-sm;
+}
+
+.table-shell th {
+  @apply text-left text-xs font-semibold text-muted px-4 py-3 border-b border-line bg-cream;
+}
+
+/* Keeps sr-only labels inside the table's scroll area; otherwise they widen the whole page on phones. */
+.table-shell th,
+.table-shell td {
+  @apply relative;
+}
+
+.table-shell td {
+  @apply px-4 py-3 border-b border-[#EAF1EB];
+}
+
+/* Buttons column: stays at the right edge while the rest of the table scrolls sideways.
+   Its background must be solid, or the scrolled columns show through. */
+.table-shell .col-actions {
+  @apply sticky right-0 z-[1] w-px whitespace-nowrap px-2 text-center;
+  box-shadow: inset 1px 0 0 #dde7df; /* divider; a border would scroll away with the table */
+}
+
+.table-shell td.col-actions {
+  @apply bg-white py-1.5;
+}
+
+.table-shell tbody tr:hover td.col-actions {
+  background-color: #f5fbf6; /* bg-brand-50/60 on white, same as the hovered row */
+}
+
+.table-shell .col-actions > div {
+  @apply flex justify-center gap-1;
+}
+
+.table-shell tbody tr:last-child td {
+  @apply border-b-0;
+}
+
+.badge {
+  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+}
+
+.badge-ok {
+  @apply badge bg-ok-50 text-ok-700;
+}
+
+.badge-warn {
+  @apply badge bg-warn-50 text-warn-700;
+}
+
+.badge-danger {
+  @apply badge bg-danger-50 text-danger-600;
+}
+
+.badge-muted {
+  @apply badge bg-brand-100 text-muted;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
