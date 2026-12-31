@@ -1,6 +1,6 @@
 # Doc Diane Clinic: Frontend
 
-Next.js 14 web app. Setup steps are in the [main README](../README.md). The backend must be running.
+Next.js 14 web app. Setup steps are in the [main README](https://github.com/teamsugalcode-rgb/backend-doc-diane#readme). The backend must be running.
 
 ```
 app/            One folder per screen (App Router)
