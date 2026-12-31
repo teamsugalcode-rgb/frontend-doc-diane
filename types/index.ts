@@ -138,5 +138,8 @@ export type ClinicSettings = Record<
 > & {
   /** Uploaded images; missing until one is uploaded. */
   qr_url?: string;
+  /** Clinic logo, printed as the watermark. */
   logo_url?: string;
+  /** Logo at the top, beside the title. */
+  logo2_url?: string;
 };

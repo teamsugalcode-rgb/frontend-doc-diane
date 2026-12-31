@@ -71,8 +71,9 @@ const Rule = ({ t, l, w }: { t: number; l: number; w: number }) => (
   <div style={{ position: 'absolute', top: `${t}in`, left: `${l}in`, width: `${w}in`, borderTop: '1pt solid black' }} />
 );
 
-/** The images uploaded in Settings, or the ones that come with the app. */
+/** The images uploaded in Settings, or the ones that come with the app. logo: clinic logo, the watermark. logo2: at the top, beside the title. */
 export const logoSrc = (s: ClinicSettings) => s.logo_url || '/rx/clinic-logo.png';
+export const logo2Src = (s: ClinicSettings) => s.logo2_url || '/rx/pcp-logo.jpg';
 export const qrSrc = (s: ClinicSettings) => s.qr_url || '/rx/qr.jpg';
 
 const underline = { textDecoration: 'underline' } as const;
@@ -101,13 +102,15 @@ function Page({ rx, s, page, pages, children }: { rx: Prescription; s: ClinicSet
   const title = s.print_title?.trim() || s.doctor_name;
   return (
     <section className="rx-page" style={{ position: 'relative', width: `${PAGE.w}in`, height: `${PAGE.h}in`, background: 'white', color: 'black', overflow: 'hidden' }}>
-      {/* First, so its white background stays behind the address line. */}
+      {/* Watermark: the clinic logo. First, so everything else prints over it. The built-in one is a copy of
+          image/image.jpg with its cream background made white, so no tint is printed. */}
+      <img src={logoSrc(s)} alt="" style={{ position: 'absolute', top: '2.97in', left: '0.715in', width: '4.4in', maxWidth: 'none', height: '3.157in', objectFit: 'contain', opacity: 0.16 }} />
+      {/* Before the address line, so its white background stays behind it. */}
       <Img src="/rx/rx.jpg" t={2.039} l={0.071} w={0.721} h={0.717} />
       {/* Logo and heading are one group, so the gap between them is the same for any title.
-          The logo replaces the seal on the desktop form. The built-in one is a copy of image/image.jpg with its
-          cream background made white, so no tint is printed. */}
-      <div style={{ position: 'absolute', top: '0.17in', left: '0.42in', display: 'flex', gap: '0.14in' }}>
-        <img src={logoSrc(s)} alt="" style={{ height: '0.682in', width: 'auto', maxWidth: '0.95in', objectFit: 'contain', flexShrink: 0 }} />
+          The logo's top margin lines it up with the top of the title's letters. */}
+      <div style={{ position: 'absolute', top: '0.17in', left: '0.42in', display: 'flex', alignItems: 'flex-start', gap: '0.14in' }}>
+        <img src={logo2Src(s)} alt="" style={{ marginTop: '0.135in', height: '0.682in', width: 'auto', maxWidth: '0.95in', objectFit: 'contain', flexShrink: 0 }} />
         <div style={{ fontFamily: CALIBRI, lineHeight: 1.15, textAlign: 'center', whiteSpace: 'nowrap', paddingTop: '0.07in' }}>
           <div style={{ height: '0.243in', fontSize: `${fit(title, 31, 17)}pt`, fontWeight: 700 }}>{title}</div>
           <div style={{ height: '0.223in', fontSize: `${fit(s.doctor_specialty, 44, 11)}pt` }}>{s.doctor_specialty}</div>
@@ -146,7 +149,7 @@ function Page({ rx, s, page, pages, children }: { rx: Prescription; s: ClinicSet
         <Box t={0.252} l={0.19} w={2.35} style={underline}>{rx.nextCheckup}</Box>
         <Img src={qrSrc(s)} t={0.043} l={2.566} w={0.648} h={0.573} />
         <Rule t={0.102} l={3.225} w={2.423} />
-        <Box t={0.116} l={3.1} w={2.632} font={CALIBRI} size={fit(s.doctor_name, 34, 10)} style={{ fontWeight: 700, textAlign: 'center' }}>{s.doctor_name}</Box>
+        <Box t={0.116} l={3.225} w={2.507} font={CALIBRI} size={fit(s.doctor_name, 37, 9)} style={{ fontWeight: 700 }}>{s.doctor_name}</Box>
         <Box t={0.273} l={3.225} w={2.4}>Lic No.: <span style={underline}>{s.license_no}</span></Box>
         <Box t={0.42} l={3.225} w={2.4}>PTR No.: <span style={underline}>{s.ptr_no}</span></Box>
         {pages > 1 && <Box t={0.72} l={0.19} w={1.5} size={8}>Page {page} of {pages}</Box>}

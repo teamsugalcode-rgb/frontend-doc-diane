@@ -112,7 +112,7 @@ export const rolesApi = {
 export const settingsApi = {
   get: (): Promise<ClinicSettings> => api.get('/settings').then((r) => r.data),
   save: (key: string, value: string) => api.put('/settings', { key, value }).then((r) => r.data),
-  uploadImage: (name: 'qr' | 'logo', image: Blob): Promise<{ url: string }> => {
+  uploadImage: (name: 'qr' | 'logo' | 'logo2', image: Blob): Promise<{ url: string }> => {
     const body = new FormData();
     body.append('file', image);
     // Up to 50 MB: allow for a slow connection

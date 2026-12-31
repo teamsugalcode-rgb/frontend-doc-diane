@@ -6,14 +6,14 @@ import { Upload } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { AppShell } from '@/components/layout/app-shell';
 import { AuthLoadingShell, LoadingPanel } from '@/components/ui/loading-panel';
-import { logoSrc, qrSrc } from '@/components/prescriptions/rx-sheet';
+import { logo2Src, logoSrc, qrSrc } from '@/components/prescriptions/rx-sheet';
 import { PageHeader } from '@/components/ui/page-header';
 import { useRequireAuth } from '@/hooks/use-require-auth';
 import { apiError, settingsApi } from '@/lib/resources';
 import { shrinkImage } from '@/lib/shrink-image';
 import type { ClinicSettings } from '@/types';
 
-type Field = { key: Exclude<keyof ClinicSettings, 'qr_url' | 'logo_url'>; label: string; rows?: number; max: number; wide?: boolean };
+type Field = { key: Exclude<keyof ClinicSettings, 'qr_url' | 'logo_url' | 'logo2_url'>; label: string; rows?: number; max: number; wide?: boolean };
 
 /** In the order they appear on the printed form. */
 const GROUPS: Array<{ title: string; fields: Field[] }> = [
@@ -57,10 +57,16 @@ export default function SettingsPage() {
         <div className="max-w-3xl space-y-5">
           <SettingsForm saved={data} />
           <ImageCard
-            name="logo"
-            title="Logo"
-            src={logoSrc(data)}
+            name="logo2"
+            title="Logo at the top"
+            src={logo2Src(data)}
             hint="Printed at the top, beside the title. Use one with a white or transparent background; any other background prints as a coloured box."
+          />
+          <ImageCard
+            name="logo"
+            title="Watermark"
+            src={logoSrc(data)}
+            hint="Printed large and faint behind the medicines. Upload it in normal colours; it is lightened when printed. Use one with a white or transparent background."
           />
           <ImageCard name="qr" title="QR code" src={qrSrc(data)} hint="Printed beside the signature. Scan it after uploading to check it opens the right page." />
         </div>
@@ -121,7 +127,7 @@ function SettingsForm({ saved }: { saved: ClinicSettings }) {
 }
 
 /** Saved as soon as a file is chosen, separately from the text fields. */
-function ImageCard({ name, title, src, hint }: { name: 'qr' | 'logo'; title: string; src: string; hint: string }) {
+function ImageCard({ name, title, src, hint }: { name: 'qr' | 'logo' | 'logo2'; title: string; src: string; hint: string }) {
   const qc = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
   const upload = useMutation({
@@ -157,7 +163,7 @@ function ImageCard({ name, title, src, hint }: { name: 'qr' | 'logo'; title: str
             }}
           />
           <button type="button" className="btn-outline" onClick={() => input.current?.click()} disabled={upload.isPending}>
-            <Upload size={16} /> {upload.isPending ? 'Uploading…' : `Upload new ${name === 'qr' ? 'QR code' : 'logo'}`}
+            <Upload size={16} /> {upload.isPending ? 'Uploading…' : `Upload new ${{ qr: 'QR code', logo: 'watermark', logo2: 'logo' }[name]}`}
           </button>
         </div>
       </div>

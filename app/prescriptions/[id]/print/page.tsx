@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Printer, ZoomIn, ZoomOut } from 'lucide-react';
-import { RxSheet, logoSrc, qrSrc } from '@/components/prescriptions/rx-sheet';
+import { RxSheet, logo2Src, logoSrc, qrSrc } from '@/components/prescriptions/rx-sheet';
 import { LoadingPanel } from '@/components/ui/loading-panel';
 import { useRequireAuth } from '@/hooks/use-require-auth';
 import { apiError, prescriptionsApi, settingsApi } from '@/lib/resources';
@@ -32,12 +32,13 @@ export default function PrintPrescriptionPage() {
   const rx = useQuery({ queryKey: ['prescriptions', id], queryFn: () => prescriptionsApi.get(id), enabled: ready });
   const settings = useQuery({ queryKey: ['settings'], queryFn: settingsApi.get, enabled: ready });
   const error = rx.error ?? settings.error;
-  // The logo and QR come from the internet: printing before they have loaded would leave them blank.
+  // The logos and QR come from the internet: printing before they have loaded would leave them blank.
   const logo = settings.data && logoSrc(settings.data);
+  const logo2 = settings.data && logo2Src(settings.data);
   const qr = settings.data && qrSrc(settings.data);
   const [images, setImages] = useState<'loading' | 'ready' | 'failed'>('loading');
   useEffect(() => {
-    if (!logo || !qr) return;
+    if (!logo || !logo2 || !qr) return;
     let current = true;
     setImages('loading');
     const load = (src: string) =>
@@ -47,14 +48,14 @@ export default function PrintPrescriptionPage() {
         img.onerror = reject;
         img.src = src;
       });
-    Promise.all([load(logo), load(qr)]).then(
+    Promise.all([load(logo), load(logo2), load(qr)]).then(
       () => current && setImages('ready'),
       () => current && setImages('failed'),
     );
     return () => {
       current = false;
     };
-  }, [logo, qr]);
+  }, [logo, logo2, qr]);
   const [zoom, setZoom] = useState(100);
   useEffect(() => {
     const saved = Number(localStorage.getItem(ZOOM_KEY));
@@ -81,7 +82,7 @@ export default function PrintPrescriptionPage() {
         <p className="hidden text-sm text-muted md:block">Printer settings: A5 · Scale 100% · Headers and footers: off</p>
         <button className="btn-accent" onClick={() => window.print()} disabled={!rx.data || !settings.data || images === 'loading'}><Printer size={16} /> Print</button>
       </div>
-      {images === 'failed' && <p className="mb-4 px-4 text-center text-sm text-danger-600 print:hidden">The logo or QR code could not be loaded and will print blank. Check the internet connection and refresh.</p>}
+      {images === 'failed' && <p className="mb-4 px-4 text-center text-sm text-danger-600 print:hidden">A logo or the QR code could not be loaded and will print blank. Check the internet connection and refresh.</p>}
       {error ? (
         <p className="p-6 text-center text-danger-600">{apiError(error)}</p>
       ) : rx.data && settings.data ? (
